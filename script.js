@@ -7,8 +7,19 @@ const tarefas = [];
 
 formulario.addEventListener('submit', function(evento) {
     evento.preventDefault();
+    
+    /* parte para criar e add os dados da nova tarefa ao array "tarefas" */
     const nomeNovaTarefa = inputNovaTarefa.value;
+    const novaTarefa = {
+        id: Date.now(),
+        nome: nomeNovaTarefa,
+        concluida: false
+    };
+    tarefas.push(novaTarefa);
+
+    /* parte para criar uma nova tarefa como elemento HTML*/
     const novaLinha = document.createElement('li');
+    novaLinha.dataset.id = novaTarefa.id;
     novaLinha.innerHTML = `
     <input type="checkbox" class="checar-item">
     <span>${nomeNovaTarefa}</span>
@@ -17,13 +28,6 @@ formulario.addEventListener('submit', function(evento) {
     listaDeTarefas.appendChild(novaLinha);
     inputNovaTarefa.value = "";
 
-    /* parte para o array tarefas */
-    const novaTarefa = {
-        nome: nomeNovaTarefa,
-        concluida: false
-    };
-    tarefas.push(novaTarefa);
-    console.log (tarefas)
 });
 
 /* codigo de deletar e concluir as tarefas */
@@ -34,8 +38,22 @@ listaDeTarefas.addEventListener('click', function(evento) {
     if (elementoClicado.classList.contains('deletar-tarefa')){
         const itemPaiLista = elementoClicado.parentElement;
         itemPaiLista.remove();
+        
     } else if(elementoClicado.classList.contains('checar-item')){
         const itemPaiLista = elementoClicado.parentElement;
+        const idCheckbox = Number(itemPaiLista.dataset.id);
+        /*aqui, foi add a funcao Number pq o id criado la na linha 14 é do tipo Number, mas o HTML armazsena os valores dos atributos data-* (como o id gerado) como texto, ou seja, como strings. ent, pra corrigir essa coisa do HTML, add-se a funcao Number antes do id pra retorna-lo ao tipo Number*/
+        
+        const tarefaEncontrada = tarefas.find(function(tarefa) {
+            return tarefa.id === idCheckbox;
+        });
+
+        if (tarefaEncontrada) {
+        tarefaEncontrada.concluida = elementoClicado.checked;
+        }
+        console.log(tarefas);
+
+        /* parte de mudar o desing da tarefa quando concluida */
         const textoTarefa = itemPaiLista.querySelector('span');
         textoTarefa.classList.toggle('tarefaConcluida');
     }
